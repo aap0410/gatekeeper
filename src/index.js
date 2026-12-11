@@ -10,6 +10,7 @@ const SECTION_RULES = [
   { id: "rollback", label: "Rollback plan", re: /roll ?back|back ?out|contingency/i },
 ];
 const APPROVED = /approved|ready for release|ready for implementation/i;
+const APPROVE_COMMENT = /^\s*(?:\/approve|approval granted|approved for release|approved for implementation)\b/i;
 const RELEASED = /done|released|closed|implemented|deployed/i;
 
 function adfText(node) {
@@ -67,10 +68,20 @@ export function evaluate(issue, remote) {
   checks.push({ id: "evidence", label: "Evidence attached or linked", ok: evidenceCount > 0, detail: evidenceCount ? `${evidenceCount} attachment(s) or link(s).` : "No attachments, remote links or linked test issues." });
 
   const hist = statusHistory(issue);
-  const approval = hist.find((h) => APPROVED.test(h.to || ""));
+  let approval = hist.find((h) => APPROVED.test(h.to || ""));
+  // Many teams record approval as a comment instead of a workflow status. Accept a comment that
+  // reads as an approval from someone other than the author, so the check works on a stock workflow.
+  let approvalSource = approval ? "status transition" : "";
+  if (!approval) {
+    const comment = (f.comment?.comments || []).find((c) => APPROVE_COMMENT.test(adfText(c.body) || ""));
+    if (comment) {
+      approval = { at: comment.created, by: comment.author?.displayName || "unknown", byId: comment.author?.accountId, to: "approved by comment" };
+      approvalSource = "comment";
+    }
+  }
   const release = hist.find((h) => RELEASED.test(h.to || ""));
   const authorIds = new Set([f.reporter?.accountId, f.assignee?.accountId].filter(Boolean));
-  checks.push({ id: "approval", label: "Approval recorded", ok: !!approval, detail: approval ? `Moved to "${approval.to}" by ${approval.by} on ${approval.at.slice(0, 10)}.` : "No transition to an Approved status in the history." });
+  checks.push({ id: "approval", label: "Approval recorded", ok: !!approval, detail: approval ? `Approved (${approvalSource}) by ${approval.by} on ${approval.at.slice(0, 10)}.` : "No approval status transition and no approval comment." });
   checks.push({ id: "independent", label: "Approver is independent of the author", ok: !!approval && !authorIds.has(approval.byId), detail: !approval ? "No approval yet." : authorIds.has(approval.byId) ? `${approval.by} is the reporter or assignee.` : `${approval.by} is not the reporter or assignee.` });
   const order = !release || (approval && approval.at <= release.at);
   checks.push({ id: "sequence", label: "Approved before release", ok: order, detail: !release ? "Not released yet." : order ? `Approved ${approval.at.slice(0, 10)}, released ${release.at.slice(0, 10)}.` : `Released ${release.at.slice(0, 10)} before any approval.` });

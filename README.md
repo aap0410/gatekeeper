@@ -1,4 +1,4 @@
-# Gatekeeper: change control copilot for regulated teams
+﻿# Gatekeeper: change control copilot for regulated teams
 
 A Forge app for Jira and Confluence. Gatekeeper scores a change ticket against an audit checklist, explains the
 audit trail in plain language, scans a whole project for changes that would fail an audit today, and writes the
@@ -51,7 +51,7 @@ Jira issue / Rovo chat
 * `resource/agent/prompt.txt`: the agent instructions and tool-routing rules.
 
 Design notes:
-* Approvals are read from **status transitions in the changelog**, not from a custom field, so the independence
+* Approvals are read from **status transitions in the changelog, or from an approval comment** (`/approve`, "approval granted", "approved for release") when a team has no Approved status, so the independence
   check (approver is not the author) and the sequence check (approval before release) work on any workflow.
 * Section detection is regex over heading text with a label-length guard, so teams keep their own ticket templates.
 * Every action is read-only except `create-change-record`, which writes one Confluence page and one remote link.
@@ -71,7 +71,7 @@ forge install --upgrade --site <your-site>.atlassian.net --product jira --non-in
 ```
 
 Then open any Jira issue and pick **Gatekeeper audit readiness** in the issue panel apps. For the agent, open Rovo
-and choose **Gatekeeper**, then try "Which open changes in project QMS would fail an audit today?".
+and choose **Gatekeeper**, then try "Which open changes in project CHG would fail an audit today?".
 
 Troubleshooting:
 * `forge deploy` complains about the runtime: confirm `node -v` is 22 or 24, not 26.
@@ -80,16 +80,16 @@ Troubleshooting:
 
 ## Judge test script
 
-The demo site ships a project `QMS` with sample change tickets. All demo data is fictional and labeled
+The demo site ships a project `CHG` with four sample change tickets. All demo data is fictional and labeled
 "Sample (not real)". A five minute walkthrough:
 
-1. Open `QMS-7`. Panel shows the readiness score and one gap (rollback plan empty).
+1. Open `CHG-1`. The panel shows 90 of 100 and one gap: the approver is the reporter, which is the audit finding the tool exists to catch. `CHG-3` shows 75 with an approval missing entirely.
 2. Add a rollback plan section to the description, refresh: the panel turns audit ready.
 3. Click **Show audit trail**: dated table of who changed what.
-4. In Rovo ask "Which open changes in project QMS would fail an audit today?" The scan lists the failures, worst
+4. In Rovo ask "Which open changes in project CHG would fail an audit today?" The scan lists the failures, worst
    first.
-5. Ask "Why is QMS-4 not ready?" It explains that the approver was the same person who authored the change.
-6. Ask "Write the change control record for QMS-7 in the QA space." Confirm, and the Confluence page is created
+5. Ask "Why is CHG-1 not ready?" It explains that the approver was the same person who authored the change.
+6. Ask "Write the change control record for CHG-1 in the QA space." Confirm, and the Confluence page is created
    and linked back to the issue.
 
 ## AI assistance disclosure
@@ -108,3 +108,4 @@ are the entrant's own work. No proprietary or customer data is included. Demo da
 ## License
 
 MIT, see `LICENSE`.
+
