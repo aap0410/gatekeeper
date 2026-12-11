@@ -80,6 +80,14 @@ modules:
       render: native
       title: Gatekeeper audit readiness
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:issueAction:
+    - key: gatekeeper-issue-action
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Gatekeeper audit readiness
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
     - key: checkReadiness
       handler: index.checkReadiness
