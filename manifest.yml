@@ -2,7 +2,9 @@ modules:
   rovo:agent:
     - key: gatekeeper-agent
       name: Gatekeeper
-      description: Change control copilot for regulated teams. Checks Jira change tickets for audit readiness, explains the audit trail and writes the Confluence change record.
+      description: Change control copilot for regulated teams. Checks Jira change
+        tickets for audit readiness, explains the audit trail and writes the
+        Confluence change record.
       prompt: resource:agent-resource;prompt.txt
       conversationStarters:
         - Is this change ready for audit?
@@ -19,7 +21,9 @@ modules:
       name: Check change readiness
       function: checkReadiness
       actionVerb: GET
-      description: Scores one Jira change ticket against the change control checklist (risk assessment, validated system impact, test evidence, independent approval, approval before release, rollback plan) and lists the gaps.
+      description: Scores one Jira change ticket against the change control checklist
+        (risk assessment, validated system impact, test evidence, independent
+        approval, approval before release, rollback plan) and lists the gaps.
       inputs:
         issueKey:
           title: Issue key
@@ -30,7 +34,8 @@ modules:
       name: Get audit trail
       function: auditTrail
       actionVerb: GET
-      description: Returns a dated, plain language audit trail (who changed what and when) for one Jira issue, built from its changelog and comments.
+      description: Returns a dated, plain language audit trail (who changed what and
+        when) for one Jira issue, built from its changelog and comments.
       inputs:
         issueKey:
           title: Issue key
@@ -41,7 +46,8 @@ modules:
       name: Scan project readiness
       function: scanProject
       actionVerb: GET
-      description: Runs the readiness check over open change tickets in a Jira project and returns the ones with gaps, worst first.
+      description: Runs the readiness check over open change tickets in a Jira project
+        and returns the ones with gaps, worst first.
       inputs:
         projectKey:
           title: Project key
@@ -52,7 +58,9 @@ modules:
       name: Create change control record
       function: createRecord
       actionVerb: CREATE
-      description: Creates a Confluence page with the change summary, risk, evidence, approvals and the audit trail for a Jira change ticket, and links it back to the issue.
+      description: Creates a Confluence page with the change summary, risk, evidence,
+        approvals and the audit trail for a Jira change ticket, and links it
+        back to the issue.
       inputs:
         issueKey:
           title: Issue key
@@ -101,4 +109,4 @@ permissions:
 app:
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/REPLACE_ON_REGISTER
+  id: ari:cloud:ecosystem::app/1956bc87-e188-44b3-a03c-ca5adbde5776
